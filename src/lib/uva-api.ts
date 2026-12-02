@@ -24,6 +24,15 @@ export interface StudentItem {
   updatedAt: string | null;
 }
 
+export interface PricingItem {
+  pricingId: number;
+  courseName: string;
+  pricePerHour: number;
+  currencySymbol: string;
+  isActive: boolean;
+  updatedAt: string | null;
+}
+
 /**
  * Converts backend relative image paths into valid full URLs
  * and normalizes legacy `/uploads/students/` paths to `/uploads/student/`.
@@ -117,6 +126,24 @@ export async function fetchStudents(): Promise<StudentItem[]> {
     return checked;
   } catch (err) {
     console.error("Error fetching students:", err);
+    return [];
+  }
+}
+
+export async function fetchPricing(): Promise<PricingItem[]> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/Pricing`, {
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) {
+      console.error(`Failed to fetch pricing: ${res.status}`);
+      return [];
+    }
+    const data = await res.json();
+    const items: PricingItem[] = Array.isArray(data) ? data : [data];
+    return items.filter((item) => item.isActive);
+  } catch (err) {
+    console.error("Error fetching pricing:", err);
     return [];
   }
 }

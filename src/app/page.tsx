@@ -8,10 +8,18 @@ import HomeServicesCarousel from "@/components/home/HomeServicesCarousel";
 import HomeHighlightsTicker from "@/components/home/HomeHighlightsTicker";
 import FactCounter from "@/components/common/FactCounter";
 import HomeProcessVideo from "@/components/home/HomeProcessVideo";
-import { fetchGallery } from "@/lib/uva-api";
+import { fetchGallery, fetchPricing } from "@/lib/uva-api";
 
 export default async function HomePage() {
-  const galleryItems = await fetchGallery();
+  const [galleryItems, pricingList] = await Promise.all([fetchGallery(), fetchPricing()]);
+  const primaryPricing = pricingList[0] ?? null;
+  const formattedPrice = primaryPricing
+    ? `${primaryPricing.currencySymbol}${
+        Number.isInteger(primaryPricing.pricePerHour)
+          ? primaryPricing.pricePerHour
+          : primaryPricing.pricePerHour.toFixed(2)
+      }/hr`
+    : "£35/hr";
   return (
     <>
       {/* 1. Hero Banner Carousel */}
@@ -250,11 +258,13 @@ export default async function HomePage() {
                       <div className="title-box clearfix">
                         <div className="inner pull-left">
                           <h6>Learner</h6>
-                          <h3>Standard Driving Course</h3>
+                          <h3>{primaryPricing?.courseName || "Standard Driving Course"}</h3>
                         </div>
                         <div className="price pull-right">
                           <h2>
-                            <span className="text">From</span>£35/hr<span className="symble"></span>
+                            <span className="text">From</span>
+                            {formattedPrice}
+                            <span className="symble"></span>
                           </h2>
                         </div>
                       </div>
