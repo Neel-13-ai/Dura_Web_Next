@@ -150,6 +150,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<EnquiryRe
       const origin =
         request.headers.get("origin") ||
         request.headers.get("referer") ||
+        process.env.EMAILJS_ORIGIN ||
         "https://www.uvadrivingcourse.com";
 
       const emailResponse = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
