@@ -1,26 +1,165 @@
-@import "tailwindcss";
+/* Global Styles & Legacy Overrides for Uva Driving Course */
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+body {
+  background-color: #ffffff;
+  color: #74757b;
+  font-family: var(--font-inter), 'Inter', sans-serif;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-lexend), 'Lexend', sans-serif !important;
+  color: #121113;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+p {
+  font-family: var(--font-inter), 'Inter', sans-serif;
+}
+
+/* Ensure Owl Carousel items are displayed without jQuery initialization */
+.owl-carousel {
+  display: block !important;
+}
+
+/* Fix Hero Banner Opacity & Visibility */
+.banner-carousel .slide-item.active .content-box h2,
+.banner-carousel .slide-item.active-slide .content-box h2,
+.banner-carousel .slide-item.active .content-box p,
+.banner-carousel .slide-item.active-slide .content-box p,
+.banner-carousel .slide-item.active .content-box .btn-box,
+.banner-carousel .slide-item.active-slide .content-box .btn-box,
+.banner-carousel .slide-item.active .image-box .image,
+.banner-carousel .slide-item.active-slide .image-box .image {
+  opacity: 1 !important;
+  transform: none !important;
+  visibility: visible !important;
+}
+
+/* Eliminate excessive vertical padding/margin gaps across sections */
+.pricing-section {
+  padding: 70px 0 80px 0 !important;
+}
+.pricing-section .sec-title {
+  margin-bottom: 40px !important;
+}
+.testimonial-section {
+  padding: 40px 0 50px 0 !important;
+}
+.about-section {
+  padding: 70px 0 !important;
+}
+.service-section {
+  padding: 70px 0 80px 0 !important;
+}
+
+/* Service Block Card Uniformity & Owl Carousel Controls */
+.service-block-one {
+  height: 100%;
+}
+.service-block-one .inner-box {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.service-block-one .inner-box .lower-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.service-block-one .inner-box .lower-content .text {
+  flex: 1;
+}
+
+.service-section .owl-theme .owl-dots .owl-dot span {
+  width: 28px;
+  height: 25px;
+  cursor: pointer;
+}
+
+.service-section .owl-theme .owl-dots .owl-dot.active span:before {
+  color: #fe7b26 !important;
+}
+
+.service-section .owl-nav button.owl-prev:hover:before,
+.service-section .owl-nav button.owl-next:hover:before {
+  color: #fe7b26 !important;
+}
+
+/* Advanced section car image parity */
+.advanced-section .image-box .image img {
+  width: auto !important;
+  height: 438px !important;
+  max-width: 100% !important;
+  display: inline-block !important;
+  margin: 0 auto !important;
+  object-fit: contain !important;
+}
+
+/* Highlights style two background layer parity */
+.highlights-style-two .bg-layer {
+  background-position: right center !important;
+  background-size: cover !important;
+}
+
+/* Highlights ticker marquee animation */
+@keyframes ticker-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-33.333333%);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.highlights-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll 25s linear infinite;
+  will-change: transform;
+}
+
+.highlights-ticker-track:hover {
+  animation-play-state: paused;
+}
+
+.highlights-ticker-item {
+  flex-shrink: 0;
+  padding: 0 35px;
+}
+
+.contact-section {
+  margin-bottom: 30px !important;
+}
+
+/* Styled native select dropdown to match legacy 52px form fields */
+select.wide {
+  display: block !important;
+  width: 100%;
+  height: 52px;
+  line-height: 52px;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  font-size: 16px;
+  color: #75767b;
+  padding: 0 20px;
+  border-radius: 0;
+  outline: none;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f4f4f4;
+}
+::-webkit-scrollbar-thumb {
+  background: #333139;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #fee100;
 }
