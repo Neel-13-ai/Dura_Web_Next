@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import FactCounter from "@/components/common/FactCounter";
 import AboutHistorySlider from "@/components/about/AboutHistorySlider";
+import { fetchPricing, getSiteStats } from "@/lib/uva-api";
 
 export const metadata: Metadata = {
   title: "About Our Driving School",
@@ -10,7 +11,10 @@ export const metadata: Metadata = {
     "Learn about Uva Driving Course in London. Trusted name in Carshalton, Morden, Wimbledon and Tooting with over 5 years of experience shaping safe and responsible drivers.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const pricingList = await fetchPricing();
+  const stats = getSiteStats(pricingList);
+
   return (
     <>
       {/* 1. Page Title Banner */}
@@ -61,7 +65,7 @@ export default function AboutPage() {
                     />
                   </div>
                   <div className="count-outer count-box">
-                    <FactCounter end={25} />
+                    <FactCounter end={stats.totalTrainingHours} />
                     <span>k</span>
                   </div>
                   <h4>Total Training Hours</h4>
@@ -76,8 +80,8 @@ export default function AboutPage() {
                 <div className="inner-box">
                   <div className="icon-box"></div>
                   <div className="count-outer count-box">
-                    <span>0</span>
-                    <FactCounter end={5} />
+                    {stats.yearsOfExperience < 10 && <span>0</span>}
+                    <FactCounter end={stats.yearsOfExperience} />
                     <span>+</span>
                   </div>
                   <h4>Years of Experience</h4>
@@ -89,7 +93,7 @@ export default function AboutPage() {
                 <div className="inner-box">
                   <div className="icon-box"></div>
                   <div className="count-outer count-box">
-                    <FactCounter end={96} />
+                    <FactCounter end={stats.passingRate} />
                     <span>%</span>
                   </div>
                   <h4>1st Time Pass Rate</h4>
@@ -101,7 +105,7 @@ export default function AboutPage() {
                 <div className="inner-box">
                   <div className="icon-box"></div>
                   <div className="count-outer count-box">
-                    <FactCounter end={25} />
+                    <FactCounter end={stats.totalTrainingHours} />
                     <span>k</span>
                   </div>
                   <h4>Total Training Hours</h4>

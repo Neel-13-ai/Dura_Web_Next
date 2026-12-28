@@ -8,11 +8,12 @@ import HomeServicesCarousel from "@/components/home/HomeServicesCarousel";
 import HomeHighlightsTicker from "@/components/home/HomeHighlightsTicker";
 import FactCounter from "@/components/common/FactCounter";
 import HomeProcessVideo from "@/components/home/HomeProcessVideo";
-import { fetchGallery, fetchPricing } from "@/lib/uva-api";
+import { fetchGallery, fetchPricing, getSiteStats } from "@/lib/uva-api";
 
 export default async function HomePage() {
   const [galleryItems, pricingList] = await Promise.all([fetchGallery(), fetchPricing()]);
   const primaryPricing = pricingList[0] ?? null;
+  const stats = getSiteStats(pricingList);
   const formattedPrice = primaryPricing
     ? `${primaryPricing.currencySymbol}${
         Number.isInteger(primaryPricing.pricePerHour)
@@ -32,7 +33,7 @@ export default async function HomePage() {
       <section className="funfact-section centred">
         <div className="auto-container">
           <div className="title-box">
-            <span className="big-text">100+</span>
+            <span className="big-text">{stats.happyCustomers}+</span>
             <h4>Happy Customers</h4>
           </div>
           <div className="funfact-inner">
@@ -45,8 +46,8 @@ export default async function HomePage() {
                       <Image src="/assets/images/icons/icon-14.png" alt="Experience" width={32} height={32} />
                     </div>
                     <div className="count-outer count-box">
-                      <span>0</span>
-                      <FactCounter end={5} />
+                      {stats.yearsOfExperience < 10 && <span>0</span>}
+                      <FactCounter end={stats.yearsOfExperience} />
                       <span>+</span>
                     </div>
                     <h4>Years of Experience</h4>
@@ -61,7 +62,7 @@ export default async function HomePage() {
                       <Image src="/assets/images/icons/icon-14.png" alt="Pass rate" width={32} height={32} />
                     </div>
                     <div className="count-outer count-box">
-                      <FactCounter end={96} />
+                      <FactCounter end={stats.passingRate} />
                       <span>%</span>
                     </div>
                     <h4>1st Time Pass Rate</h4>
@@ -76,7 +77,7 @@ export default async function HomePage() {
                       <Image src="/assets/images/icons/icon-14.png" alt="Training hours" width={32} height={32} />
                     </div>
                     <div className="count-outer count-box">
-                      <FactCounter end={25} />
+                      <FactCounter end={stats.totalTrainingHours} />
                       <span>k</span>
                     </div>
                     <h4>Total Training Hours</h4>
@@ -95,45 +96,94 @@ export default async function HomePage() {
             <h2>MORDEN (LONDON) DRIVING TEST CENTRE EXAM ROUTES</h2>
           </div>
           <div className="row clearfix" style={{ justifyContent: "center" }}>
-            <div className="col-lg-4 col-md-6 col-sm-12 pricing-block">
-              <div className="pricing-block-one active-block">
-                <div className="pricing-table">
-                  <div className="table-header">
-                    <span className="popular">popular</span>
-                    <h2>
-                      <span className="symble">$</span>48<span className="text">.39</span>
-                      <span className="course">per Course</span>
-                    </h2>
+            {pricingList.length > 0 ? (
+              pricingList.map((plan, idx) => {
+                const [wholePart, decimalPart] = plan.pricePerHour.toFixed(2).split(".");
+                return (
+                  <div key={plan.pricingId} className="col-lg-4 col-md-6 col-sm-12 pricing-block">
+                    <div className={`pricing-block-one ${idx === 0 ? "active-block" : ""}`}>
+                      <div className="pricing-table">
+                        <div className="table-header">
+                          {idx === 0 && <span className="popular">popular</span>}
+                          <h2>
+                            <span className="symble">{plan.currencySymbol}</span>
+                            {wholePart}
+                            <span className="text">.{decimalPart}</span>
+                            <span className="course">per Hour</span>
+                          </h2>
+                        </div>
+                        <div className="package-box">
+                          <p>{plan.courseName}</p>
+                        </div>
+                        <div className="table-content">
+                          <ul className="feature-list clearfix">
+                            <li>
+                              Practical<span>24 Lessons</span>
+                            </li>
+                            <li>
+                              Validity<span>1 Year</span>
+                            </li>
+                            <li>
+                              Car Driving<span></span>
+                            </li>
+                          </ul>
+                          <div className="btn-box">
+                            <a
+                              href="https://online.uvadrivingcourse.com"
+                              target="_blank"
+                              rel="noreferrer"
+                              className="theme-btn btn-two"
+                            >
+                              Enroll Now
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <div className="package-box">
-                    <p>Online Course</p>
-                  </div>
-                  <div className="table-content">
-                    <ul className="feature-list clearfix">
-                      <li>
-                        Practical<span>24 Lessons</span>
-                      </li>
-                      <li>
-                        Validity<span>1 Year</span>
-                      </li>
-                      <li>
-                        Car Driving<span></span>
-                      </li>
-                    </ul>
-                    <div className="btn-box">
-                      <a
-                        href="https://online.uvadrivingcourse.com"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="theme-btn btn-two"
-                      >
-                        Enroll Now
-                      </a>
+                );
+              })
+            ) : (
+              <div className="col-lg-4 col-md-6 col-sm-12 pricing-block">
+                <div className="pricing-block-one active-block">
+                  <div className="pricing-table">
+                    <div className="table-header">
+                      <span className="popular">popular</span>
+                      <h2>
+                        <span className="symble">$</span>48<span className="text">.39</span>
+                        <span className="course">per Course</span>
+                      </h2>
+                    </div>
+                    <div className="package-box">
+                      <p>Online Course</p>
+                    </div>
+                    <div className="table-content">
+                      <ul className="feature-list clearfix">
+                        <li>
+                          Practical<span>24 Lessons</span>
+                        </li>
+                        <li>
+                          Validity<span>1 Year</span>
+                        </li>
+                        <li>
+                          Car Driving<span></span>
+                        </li>
+                      </ul>
+                      <div className="btn-box">
+                        <a
+                          href="https://online.uvadrivingcourse.com"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="theme-btn btn-two"
+                        >
+                          Enroll Now
+                        </a>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </section>
@@ -324,7 +374,7 @@ export default async function HomePage() {
           <div className="auto-container">
             <div className="row clearfix">
               <div className="col-lg-6 col-md-12 col-sm-12 content-column">
-                <HomeQuickCallback />
+                <HomeQuickCallback passingRate={stats.passingRate} />
               </div>
             </div>
           </div>

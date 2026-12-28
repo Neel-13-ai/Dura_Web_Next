@@ -2,7 +2,11 @@
 
 import { useState } from "react";
 
-export default function HomeQuickCallback() {
+interface HomeQuickCallbackProps {
+  passingRate?: number;
+}
+
+export default function HomeQuickCallback({ passingRate = 96 }: HomeQuickCallbackProps) {
   const [phone, setPhone] = useState("");
   const [hpComment, setHpComment] = useState("");
   const [loading, setLoading] = useState(false);
@@ -52,7 +56,7 @@ export default function HomeQuickCallback() {
     <div className="content-box">
       <div className="sec-title">
         <h2>
-          96% of students <br />
+          {passingRate}% of students <br />
           pass the driving test <br />
           on first try
         </h2>

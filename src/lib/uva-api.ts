@@ -31,6 +31,37 @@ export interface PricingItem {
   currencySymbol: string;
   isActive: boolean;
   updatedAt: string | null;
+  happyCustomers?: number;
+  yearsofExperience?: number;
+  passingRate?: number;
+  totalTraingHours?: number;
+}
+
+export interface SiteStats {
+  happyCustomers: number;
+  yearsOfExperience: number;
+  passingRate: number;
+  totalTrainingHours: number;
+}
+
+export function getSiteStats(pricingList: PricingItem[]): SiteStats {
+  const pickPositive = (selector: (item: PricingItem) => number | undefined, fallback: number): number => {
+    const primaryVal = pricingList[0] ? selector(pricingList[0]) : undefined;
+    if (typeof primaryVal === "number" && primaryVal > 0) return primaryVal;
+    const activeMatch = pricingList.find((item) => {
+      const val = selector(item);
+      return typeof val === "number" && val > 0;
+    });
+    const matchedVal = activeMatch ? selector(activeMatch) : undefined;
+    return typeof matchedVal === "number" && matchedVal > 0 ? matchedVal : fallback;
+  };
+
+  return {
+    happyCustomers: pickPositive((p) => p.happyCustomers, 100),
+    yearsOfExperience: pickPositive((p) => p.yearsofExperience, 5),
+    passingRate: pickPositive((p) => p.passingRate, 96),
+    totalTrainingHours: pickPositive((p) => p.totalTraingHours, 25),
+  };
 }
 
 /**
